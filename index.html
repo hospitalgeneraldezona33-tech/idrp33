@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#00603C">
+<title>Identificador de Residuos Peligrosos · HGR No. 33 IMSS Nuevo León</title>
+<style>
+  :root{
+    --bg:#F4F7F5;
+    --surface:#FFFFFF;
+    --surface-muted:#EAF0EC;
+    --ink:#1A2420;
+    --ink-soft:#52605A;
+    --ink-faint:#85948C;
+    --border:#DAE3DD;
+    --brand:#00603C;
+    --brand-dark:#004A2E;
+    --brand-tint:#E3F0E8;
+    --brand-gold:#C9A227;
+    --bio-accent:#00603C;
+    --chem-accent:#0E6E73;
+    --chem-tint:#E4EFEF;
+    --epp-accent:#A6192E;
+    --epp-tint:#FBEAEC;
+    --spill-accent:#C4501C;
+    --spill-tint:#FCEEE3;
+    --danger-red:#D7263D;
+    --danger-yellow:#E8AC1E;
+    --r-sm:6px;
+    --r-md:10px;
+    --r-lg:16px;
+    --r-pill:999px;
+    --sp-1:4px;
+    --sp-2:8px;
+    --sp-3:12px;
+    --sp-4:16px;
+    --sp-5:24px;
+    --sp-6:32px;
+    --sp-7:48px;
+    --font-display:Georgia,'Iowan Old Style','Palatino Linotype',serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  h1,h2,h3{font-family:var(--font-display);margin:0;}
+  *:focus-visible{outline:2px solid var(--chem-accent);outline-offset:2px;}
+  button{font-family:inherit;}
+
+  /* ---------- header ---------- */
+  .app-header{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-dark) 100%);color:#fff;}
+  .header-inner{max-width:920px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-4);display:flex;align-items:flex-start;gap:var(--sp-4);}
+  .header-logo{flex:0 0 auto;width:52px;height:52px;border-radius:var(--r-md);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,0.2);overflow:hidden;}
+  .header-logo img{width:100%;height:100%;object-fit:contain;display:block;}
+  .header-text{flex:1 1 auto;min-width:0;}
+  .app-title{font-size:1.6rem;font-weight:700;line-height:1.25;}
+  .app-subtitle{margin-top:var(--sp-1);font-size:0.95rem;color:rgba(255,255,255,0.85);}
+  .norm-codes{margin-top:var(--sp-3);font-family:var(--font-mono);font-size:0.72rem;letter-spacing:.04em;color:rgba(255,255,255,0.75);}
+  .hazard-strip{height:5px;display:flex;}
+  .hazard-strip span{flex:1;}
+  .hazard-strip .g{background:var(--brand-gold);}
+  .hazard-strip .r{background:var(--danger-red);}
+  .hazard-strip .y{background:var(--danger-yellow);}
+
+  main{max-width:920px;margin:0 auto;padding:0 var(--sp-4) var(--sp-7);}
+
+  /* ---------- search ---------- */
+  .search-wrap{position:sticky;top:0;background:var(--bg);padding:var(--sp-4) 0 var(--sp-3);z-index:5;border-bottom:1px solid var(--border);}
+  .search-box{position:relative;}
+  .search-box input[type="search"]{
+    width:100%;
+    padding:14px 44px 14px 16px;
+    font-size:1rem;
+    border:1.5px solid var(--border);
+    border-radius:var(--r-md);
+    background:var(--surface);
+    color:var(--ink);
+  }
+  .search-box input[type="search"]:focus{border-color:var(--chem-accent);}
+  .search-box input[type="search"]::-webkit-search-cancel-button{display:none;}
+  .clear-btn{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border:none;background:transparent;color:var(--ink-faint);
+    font-size:1.1rem;border-radius:50%;cursor:pointer;display:none;
+  }
+  .clear-btn:hover{background:var(--surface-muted);color:var(--ink);}
+  .result-count{margin-top:var(--sp-2);font-size:0.85rem;color:var(--ink-soft);}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:var(--sp-2);margin:var(--sp-4) 0;overflow-x:auto;padding-bottom:2px;}
+  .tab-btn{
+    border:1.5px solid var(--border);background:var(--surface);color:var(--ink-soft);
+    padding:8px 14px;border-radius:var(--r-pill);font-size:0.85rem;font-weight:600;
+    white-space:nowrap;cursor:pointer;
+  }
+  .tab-btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .tab-btn .count{font-weight:400;opacity:0.75;}
+
+  /* ---------- empty state ---------- */
+  .empty-state{text-align:center;padding:var(--sp-6) var(--sp-4);color:var(--ink-soft);}
+  .empty-state strong{color:var(--ink);}
+  .empty-hint{max-width:440px;margin:var(--sp-4) auto 0;padding:var(--sp-3) var(--sp-4);background:var(--chem-tint);border:1px solid var(--border);border-radius:var(--r-md);font-size:0.85rem;color:var(--ink);text-align:left;}
+  .empty-state button{margin-top:var(--sp-3);border:1.5px solid var(--brand);background:#fff;color:var(--brand);padding:8px 16px;border-radius:var(--r-pill);font-weight:600;cursor:pointer;}
+  .empty-state button:hover{background:var(--brand-tint);}
+
+  /* ---------- card grid ---------- */
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-6);}
+  details.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 1px 2px rgba(20,20,30,0.04);}
+  summary.card-summary{
+    display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-4);cursor:pointer;list-style:none;
+  }
+  summary.card-summary::-webkit-details-marker{display:none;}
+  summary.card-summary::marker{content:"";}
+  .card-icon{flex:0 0 auto;width:38px;height:38px;}
+  .card-icon svg{width:100%;height:100%;}
+  details[data-cat="rpbi"] .card-icon{color:var(--bio-accent);}
+  details[data-cat="peligrosos"] .card-icon{color:var(--chem-accent);}
+  details[data-cat="epp"] .card-icon{color:var(--epp-accent);}
+  .card-title{flex:1 1 auto;min-width:0;}
+  .card-title h3{font-size:1.05rem;}
+  .swatch-row{display:flex;align-items:center;gap:var(--sp-2);margin-top:6px;font-size:0.82rem;color:var(--ink-soft);}
+  .swatch{width:13px;height:13px;border-radius:50%;flex:0 0 auto;display:inline-block;border:1px solid rgba(0,0,0,0.12);}
+  .swatch.rigid{border-radius:3px;}
+  .swatch.red{background:var(--danger-red);}
+  .swatch.yellow{background:var(--danger-yellow);}
+  .chevron{flex:0 0 auto;color:var(--ink-faint);transition:transform .15s ease;margin-top:6px;}
+  details[open] .chevron{transform:rotate(90deg);}
+  .card-body{padding:0 var(--sp-4) var(--sp-4);border-top:1px solid var(--border);}
+  .card-body dl{margin:var(--sp-3) 0 0;}
+  .card-body dt{font-size:0.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);margin-top:var(--sp-3);}
+  .card-body dt:first-child{margin-top:0;}
+  .card-body dd{margin:4px 0 0;}
+  .chip-list{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{background:var(--surface-muted);padding:4px 10px;border-radius:var(--r-pill);font-size:0.8rem;color:var(--ink);}
+  .chip.match{background:#FCE9CF;font-weight:700;}
+  .card-norm{font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-faint);margin-top:var(--sp-4);}
+
+  /* ---------- envase row (tipo de envase visual) ---------- */
+  .envase-row{display:flex;align-items:center;gap:var(--sp-3);background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-3);margin-top:6px;}
+  .envase-icon{flex:0 0 auto;width:34px;height:34px;color:var(--ink-soft);}
+  .envase-icon svg{width:100%;height:100%;}
+  .envase-row.is-red .envase-icon{color:var(--danger-red);}
+  .envase-row.is-yellow .envase-icon{color:#9a7610;}
+  .envase-text strong{display:block;font-size:0.88rem;color:var(--ink);}
+  .envase-text span{font-size:0.78rem;color:var(--ink-soft);}
+
+  /* ---------- nota destacada (exclusiones / aclaraciones normativas) ---------- */
+  .note-box{margin-top:var(--sp-3);padding:var(--sp-3);border-radius:var(--r-md);border:1px solid #E8D9A8;background:#FDF7E6;font-size:0.82rem;color:#5C4A12;display:flex;gap:8px;align-items:flex-start;}
+  .note-box .note-icon{flex:0 0 auto;font-size:1rem;line-height:1.3;}
+  .note-box strong{color:#46380C;}
+  .note-box + .note-box{margin-top:var(--sp-2);}
+
+  /* ---------- EPP card styling ---------- */
+  details[data-cat="epp"]{border-color:#E9C5CC;}
+  details[data-cat="derrames"]{border-color:#EFCBAE;}
+  details[data-cat="derrames"] .card-icon{color:var(--spill-accent);}
+  .epp-grid{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3);}
+  .epp-item{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--epp-tint);border-radius:var(--r-md);}
+  .epp-icon{flex:0 0 auto;width:26px;height:26px;color:var(--epp-accent);}
+  .epp-icon svg{width:100%;height:100%;}
+  .epp-item span{font-size:0.85rem;color:var(--ink);}
+
+  /* ---------- protocolo de derrames: pasos numerados ---------- */
+  .protocol-block{margin-top:var(--sp-3);}
+  .protocol-block h4{font-size:0.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--spill-accent);margin:0 0 var(--sp-2);font-family:var(--font-body);font-weight:700;}
+  .protocol-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  .protocol-steps li{display:flex;gap:10px;align-items:flex-start;font-size:0.88rem;color:var(--ink);}
+  .protocol-steps .step-num{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--spill-tint);color:var(--spill-accent);font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .protocol-divider{border:none;border-top:1px dashed var(--border);margin:var(--sp-4) 0;}
+
+  /* ---------- quick reference ---------- */
+  .quickref{border-top:1px dashed var(--border);padding-top:var(--sp-5);}
+  .quickref-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);}
+  .quickref-head h2{font-size:1.25rem;}
+  .print-btn{border:1.5px solid var(--brand);background:#fff;color:var(--brand);padding:9px 16px;border-radius:var(--r-pill);font-weight:600;font-size:0.85rem;cursor:pointer;}
+  .print-btn:hover{background:var(--brand-tint);}
+  .quickref-hint{font-size:0.82rem;color:var(--ink-soft);margin:var(--sp-2) 0 var(--sp-4);}
+  .quickref-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5);}
+  .quickref-col h3{font-size:0.85rem;font-family:var(--font-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin-bottom:var(--sp-3);}
+  .quickref-row{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px dashed var(--border);font-size:0.88rem;}
+  .quickref-row .swatch{margin-top:3px;}
+  .quickref-row .icon-sm{flex:0 0 auto;width:20px;height:20px;color:var(--chem-accent);margin-top:1px;}
+  .quickref-row .icon-sm svg{width:100%;height:100%;}
+  .quickref-note{font-size:0.78rem;color:var(--ink-faint);margin-top:var(--sp-3);}
+
+  footer{padding:var(--sp-5) var(--sp-4) var(--sp-7);text-align:center;color:var(--ink-faint);font-size:0.78rem;border-top:1px solid var(--border);margin-top:var(--sp-5);}
+  footer p{margin:4px 0;}
+  footer .footer-logo{width:28px;height:28px;margin:0 auto 8px;border-radius:6px;overflow:hidden;}
+  footer .footer-logo img{width:100%;height:100%;object-fit:contain;display:block;}
+
+  @media (max-width:620px){
+    .app-title{font-size:1.3rem;}
+    .quickref-grid{grid-template-columns:1fr;}
+    .card-grid{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+  @media print{
+    .app-header,.search-wrap,.tabs,.card-grid,.empty-state,footer{display:none !important;}
+    body{background:#fff;}
+    .quickref{border-top:none;padding-top:0;}
+    .print-btn{display:none;}
+    main{padding:var(--sp-4);}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-logo"><img src="data:image/png;base64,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" alt="Logotipo IMSS"></div>
+    <div class="header-text">
+      <div class="app-title">IMSS · Identificador de Residuos Peligrosos</div>
+      <div class="app-subtitle">Hospital General Regional No. 33 · IMSS Nuevo León</div>
+      <div class="norm-codes">NOM-087-SEMARNAT-SSA1-2002 &nbsp;·&nbsp; NOM-052-SEMARNAT-2005</div>
+    </div>
+  </div>
+  <div class="hazard-strip"><span class="g"></span><span class="r"></span><span class="y"></span></div>
+</header>
+
+<main>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="search" id="searchInput" autocomplete="off"
+        placeholder="Busca por nombre o ejemplo: aguja, mercurio, placenta, ácido…"
+        aria-label="Buscar residuo por palabra clave">
+      <button class="clear-btn" id="clearBtn" type="button" aria-label="Limpiar búsqueda">✕</button>
+    </div>
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+  </div>
+
+  <nav class="tabs" role="group" aria-label="Filtrar por categoría">
+    <button class="tab-btn" type="button" data-cat="all" aria-pressed="true">Todos <span class="count"></span></button>
+    <button class="tab-btn" type="button" data-cat="rpbi" aria-pressed="false">RPBI · NOM-087 <span class="count"></span></button>
+    <button class="tab-btn" type="button" data-cat="peligrosos" aria-pressed="false">Peligrosos · NOM-052 <span class="count"></span></button>
+    <button class="tab-btn" type="button" data-cat="epp" aria-pressed="false">EPP <span class="count"></span></button>
+    <button class="tab-btn" type="button" data-cat="derrames" aria-pressed="false">Derrames <span class="count"></span></button>
+  </nav>
+
+  <section class="empty-state" id="emptyState" hidden>
+    <p>🚫 No encontramos coincidencias para "<strong class="empty-query"></strong>".</p>
+    <p>Verifica la ortografía o intenta con otra palabra clave.</p>
+    <p class="empty-hint">💡 También es posible que ese residuo no esté clasificado como RPBI ni como Residuo Peligroso (RP), y se trate de un residuo sólido urbano común (no peligroso). Si tienes dudas, consúltalo con el área de gestión ambiental del hospital.</p>
+    <button type="button" id="resetSearchBtn">Ver todas las categorías</button>
+  </section>
+
+  <section class="card-grid" id="grid">
+
+    <!-- ===================== RPBI · NOM-087 ===================== -->
+
+    <details class="card" data-cat="rpbi">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M16 4C12 10 7 16.5 7 21a9 9 0 0018 0c0-4.5-5-11-9-17z"/><path d="M11.5 22a4.5 4.5 0 004.5 4.5" stroke-width="1.3"/></svg></span>
+        <span class="card-title">
+          <h3>Sangre y derivados</h3>
+          <span class="swatch-row"><span class="swatch red rigid"></span> Recipiente hermético rojo</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>La sangre y sus componentes, sólo en su forma líquida, así como sus derivados no comerciales, incluyendo células progenitoras hematopoyéticas y fracciones celulares o aceleulares (hemoderivados).</dd>
+          <dt>Estado físico</dt>
+          <dd>Líquido</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row is-red">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6h10v3l2 2v15a2 2 0 01-2 2H11a2 2 0 01-2-2V11l2-2V6z"/><rect x="9" y="13" width="14" height="9" fill="currentColor" opacity="0.15" stroke="none"/><line x1="9" y1="13" x2="23" y2="13"/></svg></span>
+              <span class="envase-text"><strong>Recipiente hermético rojo</strong><span>Nunca se envasa en bolsa por tratarse de un líquido</span></span>
+            </div>
+          </dd>
+          <dt>Áreas de generación</dt>
+          <dd class="chip-list">
+            <span class="chip">Laboratorios clínicos</span>
+            <span class="chip">Banco de sangre</span>
+            <span class="chip">Quirófanos</span>
+            <span class="chip">Urgencias</span>
+            <span class="chip">Bioterios</span>
+            <span class="chip">Centros de investigación</span>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Bolsas de transfusión</span>
+            <span class="chip">Muestras de sangre</span>
+            <span class="chip">Sueros sanguíneos</span>
+            <span class="chip">Plasmas sanguíneos</span>
+            <span class="chip">Concentrados plaquetarios</span>
+            <span class="chip">Concentrados de factores de coagulación</span>
+            <span class="chip">Albúmina</span>
+            <span class="chip">Hemoderivados</span>
+            <span class="chip">Restos de sangre coagulada</span>
+            <span class="chip">Residuos de transfusiones</span>
+            <span class="chip">Muestras hemolizadas</span>
+            <span class="chip">Sangre líquida residual</span>
+            <span class="chip">Producto hemático caducado</span>
+            <span class="chip">Fracciones plasmáticas</span>
+            <span class="chip">Tubos con sangre coagulada</span>
+            <span class="chip">Material con sangre fresca</span>
+          </dd>
+        </dl>
+        <div class="note-box"><span class="note-icon">⚠️</span><span><strong>No se considera RPBI a la sangre seca.</strong> Solo la sangre en estado líquido y sus hemoderivados no comerciales se clasifican como RPBI.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="rpbi">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="16" cy="10.5" rx="10.5" ry="3.5"/><line x1="5.5" y1="10.5" x2="5.5" y2="19"/><line x1="26.5" y1="10.5" x2="26.5" y2="19"/><ellipse cx="16" cy="19" rx="10.5" ry="3.5"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="15.8" r="0.9" fill="currentColor" stroke="none"/><circle cx="21" cy="18.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="20" r="0.8" fill="currentColor" stroke="none"/></svg></span>
+        <span class="card-title">
+          <h3>Cultivos y cepas</h3>
+          <span class="swatch-row"><span class="swatch red"></span> Bolsa de polietileno roja</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Cultivos generados en los procedimientos de diagnóstico e investigación, así como los generados en la producción y control de agentes biológico-infecciosos. Incluye utensilios desechables usados para contener, transferir, inocular y mezclar cultivos.</dd>
+          <dt>Estado físico</dt>
+          <dd>Sólidos</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row is-red">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 8h14l-1.5 19a2 2 0 01-2 1.8h-7a2 2 0 01-2-1.8L9 8z"/><line x1="7" y1="8" x2="25" y2="8" stroke-width="2"/><circle cx="9" cy="22" r="4" fill="currentColor" stroke="none" opacity="0.85"/></svg></span>
+              <span class="envase-text"><strong>Bolsa de polietileno roja</strong><span>Con símbolo de riesgo biológico</span></span>
+            </div>
+          </dd>
+          <dt>Áreas de generación</dt>
+          <dd class="chip-list">
+            <span class="chip">Laboratorio de microbiología</span>
+            <span class="chip">Centros de investigación y de diagnóstico</span>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Placas de Petri</span>
+            <span class="chip">Medios de cultivo</span>
+            <span class="chip">Tubos de cultivo</span>
+            <span class="chip">Frascos de cultivo</span>
+            <span class="chip">Pipetas contaminadas</span>
+            <span class="chip">Puntas de micropipeta contaminadas</span>
+            <span class="chip">Material de laboratorio contaminado</span>
+          </dd>
+        </dl>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="rpbi">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="10" width="18" height="12" rx="2"/><line x1="11" y1="10" x2="11" y2="22"/><line x1="16" y1="10" x2="16" y2="22"/><line x1="21" y1="10" x2="21" y2="22"/><line x1="7" y1="14" x2="25" y2="14"/><line x1="7" y1="18" x2="25" y2="18"/></svg></span>
+        <span class="card-title">
+          <h3>Residuos no anatómicos</h3>
+          <span class="swatch-row"><span class="swatch red"></span> Bolsa o recipiente hermético rojo</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Recipientes desechables que contengan sangre líquida; materiales de curación empapados, saturados o goteando sangre o fluidos corporales; materiales usados para el cultivo de agentes infecciosos; materiales absorbentes de jaulas de animales expuestos a agentes enteropatógenos. Los sellos de agua desechables se consideran RPBI no anatómico.</dd>
+          <dt>Estado físico</dt>
+          <dd>Sólidos y líquidos</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row is-red">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 8h14l-1.5 19a2 2 0 01-2 1.8h-7a2 2 0 01-2-1.8L9 8z"/><line x1="7" y1="8" x2="25" y2="8" stroke-width="2"/></svg></span>
+              <span class="envase-text"><strong>Bolsa de polietileno roja</strong><span>Para residuos sólidos</span></span>
+            </div>
+            <div class="envase-row is-red" style="margin-top:6px;">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6h10v3l2 2v15a2 2 0 01-2 2H11a2 2 0 01-2-2V11l2-2V6z"/><line x1="9" y1="13" x2="23" y2="13"/></svg></span>
+              <span class="envase-text"><strong>Recipiente hermético rojo</strong><span>Para residuos líquidos</span></span>
+            </div>
+          </dd>
+          <dt>Áreas de generación</dt>
+          <dd class="chip-list">
+            <span class="chip">Banco de sangre</span>
+            <span class="chip">Laboratorio clínico</span>
+            <span class="chip">Quirófanos</span>
+            <span class="chip">Urgencias</span>
+            <span class="chip">Hospitalización</span>
+            <span class="chip">Bioterios</span>
+            <span class="chip">Centros o institutos de investigación de agentes infecciosos</span>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Gasas y apósitos contaminados</span>
+            <span class="chip">Guantes contaminados</span>
+            <span class="chip">Sondas y catéteres contaminados</span>
+            <span class="chip">Jeringas sin aguja</span>
+            <span class="chip">Tubos de ensayo contaminados</span>
+            <span class="chip">Frascos de muestra contaminados</span>
+            <span class="chip">Batas desechables contaminadas</span>
+            <span class="chip">Gorros y cubrebotas desechables contaminados</span>
+            <span class="chip">Campos quirúrgicos contaminados</span>
+            <span class="chip">Tubos de drenaje contaminados</span>
+            <span class="chip">Bolsas de suero vacías contaminadas</span>
+            <span class="chip">Filtros de respiradores contaminados</span>
+            <span class="chip">Sellos de agua desechables</span>
+            <span class="chip">Secreciones pulmonares (sospecha de TB)</span>
+          </dd>
+        </dl>
+        <div class="note-box"><span class="note-icon">ℹ️</span><span>Incluye materiales desechables con secreciones pulmonares de pacientes sospechosos de tuberculosis o fiebres hemorrágicas, según lo determine la SSA.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="rpbi">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="13" width="12" height="6" rx="1"/><line x1="21" y1="16" x2="27" y2="16"/><line x1="6" y1="16" x2="9" y2="16" stroke-width="2.4"/><line x1="13" y1="13" x2="13" y2="10" stroke-width="1.2"/><line x1="17" y1="13" x2="17" y2="10" stroke-width="1.2"/></svg></span>
+        <span class="card-title">
+          <h3>Residuos punzocortantes</h3>
+          <span class="swatch-row"><span class="swatch red rigid"></span> Contenedor rígido rojo</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Objetos que han estado en contacto con humanos o animales o sus muestras biológicas durante el diagnóstico y tratamiento, únicamente tubos capilares, agujas de jeringas desechables, navajas, lancetas, agujas hipodérmicas, agujas de sutura, agujas de acupuntura y para tatuaje, bisturís y estiletes de catéter.</dd>
+          <dt>Estado físico</dt>
+          <dd>Sólidos</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row is-red">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="9" y="6" width="14" height="22" rx="3"/><path d="M9 11h14" stroke-width="1.3"/><rect x="12.5" y="3" width="7" height="4" rx="1"/></svg></span>
+              <span class="envase-text"><strong>Recipiente rígido de polipropileno rojo</strong><span>Nunca se desechan en bolsa</span></span>
+            </div>
+          </dd>
+          <dt>Áreas de generación</dt>
+          <dd class="chip-list">
+            <span class="chip">Áreas de atención a pacientes</span>
+            <span class="chip">Hospitalización</span>
+            <span class="chip">Unidades de manejo ambulatorio</span>
+            <span class="chip">Urgencias</span>
+            <span class="chip">Laboratorio</span>
+            <span class="chip">Toma de muestra</span>
+            <span class="chip">Bancos de sangre</span>
+            <span class="chip">Quirófanos</span>
+            <span class="chip">Bioterios</span>
+            <span class="chip">Laboratorios de patología</span>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Agujas hipodérmicas</span>
+            <span class="chip">Agujas de sutura</span>
+            <span class="chip">Agujas de acupuntura y tatuaje</span>
+            <span class="chip">Bisturís</span>
+            <span class="chip">Lancetas</span>
+            <span class="chip">Navajas</span>
+            <span class="chip">Tubos capilares</span>
+            <span class="chip">Estiletes de catéter</span>
+          </dd>
+        </dl>
+        <div class="note-box"><span class="note-icon">⚠️</span><span><strong>Excepto material de vidrio roto</strong> utilizado en el laboratorio: éste debe desinfectarse o esterilizarse para disponerse como basura municipal, no como punzocortante RPBI.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="rpbi">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 7c4 1 6 5 5 9-1 3-4 4-4 8 0 3-2 5-5 5-4 0-7-3-7-7 0-3 2-4 3-7 1-3 0-6 2-8 2-2 4-1 6 0z"/><path d="M14 12c2 1 3 3 2 6" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+        <span class="card-title">
+          <h3>Tejidos y órganos humanos</h3>
+          <span class="swatch-row"><span class="swatch yellow"></span> Bolsa o recipiente amarillo</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Tejidos, órganos y partes que se extirpan o remueven durante necropsias, cirugía u otro tipo de intervención quirúrgica, y que no se encuentren en formol. Incluye líquidos patológicos (líquido sinovial, pericárdico, pleural, cefalorraquídeo, peritoneal y pulmonar) y muestras biológicas para análisis químico, microbiológico, citológico e histológico.</dd>
+          <dt>Estado físico</dt>
+          <dd>Sólidos y líquidos</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row is-yellow">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 8h14l-1.5 19a2 2 0 01-2 1.8h-7a2 2 0 01-2-1.8L9 8z"/><line x1="7" y1="8" x2="25" y2="8" stroke-width="2"/></svg></span>
+              <span class="envase-text"><strong>Bolsa de polietileno amarilla</strong><span>Para residuos sólidos</span></span>
+            </div>
+            <div class="envase-row is-yellow" style="margin-top:6px;">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6h10v3l2 2v15a2 2 0 01-2 2H11a2 2 0 01-2-2V11l2-2V6z"/><line x1="9" y1="13" x2="23" y2="13"/></svg></span>
+              <span class="envase-text"><strong>Recipiente hermético amarillo</strong><span>Para residuos líquidos</span></span>
+            </div>
+          </dd>
+          <dt>Áreas de generación</dt>
+          <dd class="chip-list">
+            <span class="chip">Laboratorio de patología</span>
+            <span class="chip">Laboratorios clínicos</span>
+            <span class="chip">Quirófano</span>
+            <span class="chip">Salas de labor</span>
+            <span class="chip">Salas de necropsia</span>
+            <span class="chip">Bioterios</span>
+            <span class="chip">Institutos de Investigación</span>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Piezas anatómicas</span>
+            <span class="chip">Tejidos humanos</span>
+            <span class="chip">Riñón, hígado u otros órganos</span>
+            <span class="chip">Útero</span>
+            <span class="chip">Miembros amputados</span>
+            <span class="chip">Placenta</span>
+            <span class="chip">Fragmentos óseos</span>
+            <span class="chip">Restos fetales</span>
+            <span class="chip">Producto de aborto</span>
+            <span class="chip">Fragmentos de tejido extraídos en cirugía</span>
+            <span class="chip">Líquido sinovial, pericárdico o pleural</span>
+          </dd>
+        </dl>
+        <div class="note-box"><span class="note-icon">⚠️</span><span><strong>No se consideran RPBI</strong> aquellos tejidos, órganos y partes del cuerpo que se encuentren en formol.</span></div>
+        <div class="note-box"><span class="note-icon">⚠️</span><span><strong>Tampoco son RPBI la orina y el excremento</strong>, sin embargo, cuando provengan de pacientes con enfermedades infectocontagiosas graves deben ser desinfectadas con hipoclorito de sodio o formol antes de ser desechadas.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="rpbi">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="16" cy="21" rx="6" ry="4.5"/><ellipse cx="9" cy="13" rx="2.5" ry="3.1"/><ellipse cx="14.5" cy="10" rx="2.5" ry="3.1"/><ellipse cx="19.5" cy="10" rx="2.5" ry="3.1"/><ellipse cx="24" cy="13" rx="2.5" ry="3.1"/></svg></span>
+        <span class="card-title">
+          <h3>Animales de experimentación</h3>
+          <span class="swatch-row"><span class="swatch yellow"></span> Bolsa o contenedor amarillo</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Cadáveres y partes de animales que fueron inoculados con agentes enteropatógenos en centros de investigación y bioterios. Únicamente se consideran RPBI los cadáveres de animales o partes de ellos que fueron inoculados con agentes enteropatógenos.</dd>
+          <dt>Estado físico</dt>
+          <dd>Sólidos</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row is-yellow">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 8h14l-1.5 19a2 2 0 01-2 1.8h-7a2 2 0 01-2-1.8L9 8z"/><line x1="7" y1="8" x2="25" y2="8" stroke-width="2"/></svg></span>
+              <span class="envase-text"><strong>Bolsa de polietileno amarilla</strong><span>O contenedor rígido amarillo, según volumen</span></span>
+            </div>
+          </dd>
+          <dt>Áreas de generación</dt>
+          <dd class="chip-list">
+            <span class="chip">Centros de investigación</span>
+            <span class="chip">Bioterios</span>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Cadáveres de animales de bioterio</span>
+            <span class="chip">Partes de animales utilizados en pruebas de laboratorio</span>
+          </dd>
+        </dl>
+        <div class="note-box"><span class="note-icon">⚠️</span><span><strong>Únicamente</strong> se consideran RPBI los cadáveres de animales o partes de ellos que fueron inoculados con agentes enteropatógenos; los demás se manejan como residuo común.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <!-- ===================== Residuos peligrosos · NOM-052 ===================== -->
+
+    <details class="card" data-cat="peligrosos">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 6h6v5l5 11a2 2 0 01-2 3H10a2 2 0 01-2-3l5-11V6z"/><line x1="11" y1="6" x2="21" y2="6" stroke-width="1.8"/><ellipse cx="13" cy="28" rx="1.1" ry="1.6" fill="currentColor" stroke="none"/><ellipse cx="19" cy="29" rx="0.9" ry="1.3" fill="currentColor" stroke="none"/></svg></span>
+        <span class="card-title">
+          <h3>Corrosivo</h3>
+          <span class="swatch-row">Envase resistente a la corrosión</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Sustancia que destruye materiales o tejidos vivos por acción química</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6h10v3l2 2v15a2 2 0 01-2 2H11a2 2 0 01-2-2V11l2-2V6z"/><line x1="9" y1="13" x2="23" y2="13"/></svg></span>
+              <span class="envase-text"><strong>Envase resistente a la corrosión</strong><span>Bien cerrado y etiquetado</span></span>
+            </div>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Ácido clorhídrico usado</span>
+            <span class="chip">Ácido sulfúrico residual</span>
+            <span class="chip">Soluciones ácidas contaminadas</span>
+            <span class="chip">Hidróxido de sodio residual</span>
+            <span class="chip">Desincrustantes corrosivos</span>
+            <span class="chip">Detergentes alcalinos concentrados</span>
+            <span class="chip">Líquidos decapantes</span>
+            <span class="chip">Reactivos ácidos de laboratorio</span>
+          </dd>
+        </dl>
+        <p class="card-norm">NOM-052-SEMARNAT-2005</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="peligrosos">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="16" r="5"/><line x1="16" y1="3" x2="16" y2="8"/><line x1="16" y1="24" x2="16" y2="29"/><line x1="3" y1="16" x2="8" y2="16"/><line x1="24" y1="16" x2="29" y2="16"/><line x1="6.5" y1="6.5" x2="10" y2="10"/><line x1="22" y1="22" x2="25.5" y2="25.5"/><line x1="25.5" y1="6.5" x2="22" y2="10"/><line x1="10" y1="22" x2="6.5" y2="25.5"/></svg></span>
+        <span class="card-title">
+          <h3>Reactivo</h3>
+          <span class="swatch-row">Recipiente hermético y ventilado</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Residuo que reacciona violentamente al contacto con agua, aire u otras sustancias</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6h10v3l2 2v15a2 2 0 01-2 2H11a2 2 0 01-2-2V11l2-2V6z"/><line x1="9" y1="13" x2="23" y2="13"/><circle cx="16" cy="9" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+              <span class="envase-text"><strong>Recipiente hermético y ventilado</strong><span>Etiquetado como reactivo</span></span>
+            </div>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Peróxidos</span>
+            <span class="chip">Cianuros</span>
+            <span class="chip">Materiales pirofóricos</span>
+            <span class="chip">Reactivos de laboratorio caducados</span>
+            <span class="chip">Nitratos inestables</span>
+            <span class="chip">Compuestos oxidantes</span>
+            <span class="chip">Mezclas químicas inestables</span>
+          </dd>
+        </dl>
+        <p class="card-norm">NOM-052-SEMARNAT-2005</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="peligrosos">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 4c2 5-3 6-3 10a3 3 0 006 0c0-1-1-2-1-3 2 1 4 4 4 7a6 6 0 11-12 0c0-6 4-9 6-14z"/></svg></span>
+        <span class="card-title">
+          <h3>Inflamable</h3>
+          <span class="swatch-row">Recipiente metálico cerrado</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Material que se enciende fácilmente por calor, fricción o chispa</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 11h12v15a2 2 0 01-2 2H12a2 2 0 01-2-2V11z"/><path d="M12 11V8a2 2 0 012-2h4a2 2 0 012 2v3" /></svg></span>
+              <span class="envase-text"><strong>Recipiente metálico cerrado</strong><span>O envase de seguridad para inflamables</span></span>
+            </div>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Solventes</span>
+            <span class="chip">Alcohol etílico usado</span>
+            <span class="chip">Alcohol isopropílico usado</span>
+            <span class="chip">Trapos o estopas con aceite</span>
+            <span class="chip">Gasolina</span>
+            <span class="chip">Pinturas</span>
+            <span class="chip">Éteres residuales</span>
+            <span class="chip">Tíner usado</span>
+            <span class="chip">Aceite lubricante usado</span>
+          </dd>
+        </dl>
+        <p class="card-norm">NOM-052-SEMARNAT-2005</p>
+      </div>
+    </details>
+
+    <details class="card" data-cat="peligrosos">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="13" r="8"/><ellipse cx="12.5" cy="13" rx="1.7" ry="2.3" fill="currentColor" stroke="none"/><ellipse cx="19.5" cy="13" rx="1.7" ry="2.3" fill="currentColor" stroke="none"/><path d="M14.5 18.5c1 .8 2 .8 3 0" stroke-width="1.3" stroke-linecap="round"/><line x1="10" y1="22" x2="22" y2="29" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="22" x2="10" y2="29" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="card-title">
+          <h3>Tóxico</h3>
+          <span class="swatch-row">Envase cerrado y etiquetado</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Clasificación</dt>
+          <dd>Sustancia que puede causar daño a la salud o al ambiente</dd>
+          <dt>Envasado y tipo de envase</dt>
+          <dd>
+            <div class="envase-row">
+              <span class="envase-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 6h10v3l2 2v15a2 2 0 01-2 2H11a2 2 0 01-2-2V11l2-2V6z"/><line x1="9" y1="13" x2="23" y2="13"/></svg></span>
+              <span class="envase-text"><strong>Envase cerrado y etiquetado</strong><span>Con símbolo de toxicidad</span></span>
+            </div>
+          </dd>
+          <dt>Ejemplos</dt>
+          <dd class="chip-list">
+            <span class="chip">Medicamentos caducos</span>
+            <span class="chip">Medicamentos citotóxicos</span>
+            <span class="chip">Balastras y lámparas fluorescentes</span>
+            <span class="chip">Pesticidas</span>
+            <span class="chip">Metales pesados</span>
+            <span class="chip">Soluciones con mercurio</span>
+            <span class="chip">Termómetro roto con mercurio</span>
+            <span class="chip">Pilas alcalinas usadas</span>
+            <span class="chip">Cartuchos de tóner usados</span>
+            <span class="chip">Materiales con plomo</span>
+            <span class="chip">Desinfectantes caducados</span>
+            <span class="chip">Disolventes caducados</span>
+            <span class="chip">Solución fijadora usada</span>
+            <span class="chip">Solución reveladora usada</span>
+            <span class="chip">Formaldehído residual (formol)</span>
+            <span class="chip">Xileno (xilol) usado</span>
+            <span class="chip">Cloro residual</span>
+            <span class="chip">Amoniaco residual</span>
+            <span class="chip">Detergente químico concentrado</span>
+          </dd>
+        </dl>
+        <p class="card-norm">NOM-052-SEMARNAT-2005</p>
+      </div>
+    </details>
+
+    <!-- ===================== EPP · NOM-087 ===================== -->
+
+    <details class="card" data-cat="epp">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 4c4 1.5 8 1.5 8 1.5v9c0 7-4 10.5-8 12.5-4-2-8-5.5-8-12.5v-9s4 0 8-1.5z"/><path d="M12 16l3 3 5-6" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="card-title">
+          <h3>Equipo de Protección Personal (EPP)</h3>
+          <span class="swatch-row">Según NOM-087-SEMARNAT-SSA1-2002</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>¿Cuándo se usa?</dt>
+          <dd>Al manipular, recolectar, envasar, almacenar o transportar Residuos Peligrosos Biológico-Infecciosos (RPBI) dentro de la unidad médica.</dd>
+          <dt>Equipo requerido</dt>
+          <dd>
+            <div class="epp-grid">
+              <div class="epp-item">
+                <span class="epp-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 14c0-5 3-9 7-9s7 4 7 9v4c0 2-1 3-2 3h-1l-1 4h-6l-1-4h-1c-1 0-2-1-2-3v-4z"/></svg></span>
+                <span><strong>Guantes</strong> de hule o nitrilo resistentes a punción, de manga larga</span>
+              </div>
+              <div class="epp-item">
+                <span class="epp-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 12c0-4 4-8 8-8s8 4 8 8v8c0 4-4 7-8 7s-8-3-8-7v-8z"/><line x1="8" y1="16" x2="4" y2="16"/><line x1="24" y1="16" x2="28" y2="16"/></svg></span>
+                <span><strong>Cubrebocas o respirador</strong> según el tipo de exposición</span>
+              </div>
+              <div class="epp-item">
+                <span class="epp-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6c0 3-2 5-2 9 0 8 5 12 9 12s9-4 9-12c0-4-2-6-2-9" /><path d="M9 6c2 1 5 1.5 7 1.5S21 7 23 6" /></svg></span>
+                <span><strong>Goggles o careta</strong> de protección facial</span>
+              </div>
+              <div class="epp-item">
+                <span class="epp-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 5h10l1 6-2 16H12L10 11l1-6z"/></svg></span>
+                <span><strong>Bata o mandil impermeable</strong> de manga larga</span>
+              </div>
+              <div class="epp-item">
+                <span class="epp-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 22c0-7 4-13 9-13s9 6 9 13" /><path d="M5 22h22v3a2 2 0 01-2 2H7a2 2 0 01-2-2v-3z"/></svg></span>
+                <span><strong>Botas o calzado cerrado antiderrapante</strong>, de preferencia con cubrebotas</span>
+              </div>
+              <div class="epp-item">
+                <span class="epp-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="10"/><path d="M16 9v7l5 3" stroke-linecap="round"/></svg></span>
+                <span><strong>Gorro o cubrecabello</strong> desechable cuando se manipulen residuos patológicos o cultivos</span>
+              </div>
+            </div>
+          </dd>
+        </dl>
+        <div class="note-box"><span class="note-icon">⚠️</span><span>El EPP debe seleccionarse según el tipo de residuo, el riesgo de salpicadura o punción, y desecharse o desinfectarse conforme a los procedimientos de bioseguridad de la unidad.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002</p>
+      </div>
+    </details>
+
+    <!-- ===================== Derrames · NOM-087 y NOM-052 ===================== -->
+
+    <details class="card" data-cat="derrames">
+      <summary class="card-summary">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3l3 4h-6l3-4z"/><path d="M6 13h20l-2 13a3 3 0 01-3 2.5H11a3 3 0 01-3-2.5L6 13z"/><line x1="4" y1="13" x2="28" y2="13"/><line x1="13" y1="18" x2="13" y2="24" stroke-width="1.3"/><line x1="19" y1="18" x2="19" y2="24" stroke-width="1.3"/></svg></span>
+        <span class="card-title">
+          <h3>¿Qué hacer en caso de derrame?</h3>
+          <span class="swatch-row">Protocolo RPBI y Residuos Peligrosos</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="card-body">
+        <dl>
+          <dt>Marco normativo</dt>
+          <dd>Ambas normas obligan a todo establecimiento generador a contar con un <strong>programa de contingencias</strong>: una serie ordenada de actividades para descontaminar y limpiar el sitio afectado ante derrames, fugas o accidentes. Por lo general no se requiere evacuar el área, solo restringir el paso de personas mientras dura la desinfección y limpieza.</dd>
+        </dl>
+
+        <div class="protocol-block">
+          <h4>🔴 Derrame de RPBI (biológico-infeccioso) · NOM-087</h4>
+          <ol class="protocol-steps">
+            <li><span class="step-num">1</span><span>Restringe el acceso al área y coloca señalización; por lo general no es necesario evacuar, solo evitar el tránsito de personas.</span></li>
+            <li><span class="step-num">2</span><span>Colócate el EPP completo: guantes resistentes, cubrebocas, goggles o careta, y bata impermeable.</span></li>
+            <li><span class="step-num">3</span><span>Cubre el derrame con material absorbente (gasas, papel absorbente o el material indicado en el programa de contingencias) de afuera hacia el centro, para evitar que se extienda.</span></li>
+            <li><span class="step-num">4</span><span>Desinfecta la superficie con una solución de hipoclorito de sodio (cloro) a la concentración indicada en el procedimiento institucional, dejándola actuar el tiempo de contacto requerido.</span></li>
+            <li><span class="step-num">5</span><span>Recoge el material absorbente y los residuos generados y deposítalos en bolsa o recipiente RPBI del color correspondiente al residuo derramado (roja o amarilla).</span></li>
+            <li><span class="step-num">6</span><span>Vuelve a limpiar y desinfectar la superficie ya libre de residuo visible.</span></li>
+            <li><span class="step-num">7</span><span>Retírate el EPP de forma segura, deséchalo como RPBI si quedó contaminado, y lávate las manos.</span></li>
+            <li><span class="step-num">8</span><span>Reporta el incidente conforme a la bitácora de accidentes y al programa de contingencias de la unidad.</span></li>
+          </ol>
+        </div>
+
+        <hr class="protocol-divider">
+
+        <div class="protocol-block">
+          <h4>🧪 Derrame de Residuo Peligroso químico · NOM-052</h4>
+          <ol class="protocol-steps">
+            <li><span class="step-num">1</span><span>Identifica la sustancia derramada (corrosivo, reactivo, inflamable o tóxico) y consulta su hoja de datos de seguridad antes de actuar.</span></li>
+            <li><span class="step-num">2</span><span>Restringe el acceso al área, suspende fuentes de calor o chispa cercanas si el residuo es inflamable o reactivo, y ventila el espacio si es posible.</span></li>
+            <li><span class="step-num">3</span><span>Usa el EPP específico para la sustancia: guantes químicamente resistentes, goggles, bata y, si hay riesgo de vapores, protección respiratoria adecuada.</span></li>
+            <li><span class="step-num">4</span><span>Contén el derrame con material absorbente compatible (nunca usar agua sobre reactivos o inflamables salvo que el protocolo lo indique) para evitar que llegue a coladeras o drenajes.</span></li>
+            <li><span class="step-num">5</span><span>Recoge el material contaminado con herramientas no generadoras de chispa cuando aplique, y colócalo en un envase rotulado como Residuo Peligroso, compatible con la sustancia.</span></li>
+            <li><span class="step-num">6</span><span>Neutraliza o limpia el residuo restante en la superficie según el procedimiento autorizado para esa sustancia.</span></li>
+            <li><span class="step-num">7</span><span>Etiqueta el envase con el tipo de peligro (corrosivo, reactivo, inflamable o tóxico) y resguárdalo en el área de almacenamiento temporal de Residuos Peligrosos.</span></li>
+            <li><span class="step-num">8</span><span>Notifica al área de seguridad e higiene o gestión ambiental del hospital y documenta el incidente.</span></li>
+          </ol>
+        </div>
+
+        <div class="note-box"><span class="note-icon">📞</span><span>Ante derrames de gran volumen, exposición de personal, o dudas sobre la sustancia involucrada, notifica de inmediato a los departamento de seguridad e higiene, conservación o servicios generales del hospital y sigue el programa de contingencias institucional antes de intervenir.</span></div>
+        <p class="card-norm">NOM-087-SEMARNAT-SSA1-2002 &nbsp;·&nbsp; NOM-052-SEMARNAT-2005</p>
+      </div>
+    </details>
+
+  </section>
+
+  <section class="quickref" id="quickref" aria-labelledby="quickref-title">
+    <div class="quickref-head">
+      <h2 id="quickref-title">Guía rápida de colores</h2>
+      <button class="print-btn" type="button" onclick="window.print()">🖨️ Imprimir guía</button>
+    </div>
+    <p class="quickref-hint">✂️ Imprime o fotografía esta sección y colócala en las áreas generadoras, cuartos sépticos o almacenes de residuos como apoyo visual.</p>
+    <div class="quickref-grid">
+      <div class="quickref-col">
+        <h3>RPBI · NOM-087-SEMARNAT-SSA1-2002</h3>
+        <div class="quickref-row"><span class="swatch red"></span><div><strong>Bolsa roja</strong> — residuos no anatómicos sólidos y cultivos/cepas</div></div>
+        <div class="quickref-row"><span class="swatch red rigid"></span><div><strong>Recipiente hermético o rígido rojo</strong> — sangre líquida y objetos punzocortantes</div></div>
+        <div class="quickref-row"><span class="swatch yellow"></span><div><strong>Bolsa o recipiente amarillo</strong> — tejidos, órganos, placenta, líquidos patológicos y animales de experimentación</div></div>
+        <p class="quickref-note">Excepciones clave: sangre seca, tejidos en formol, vidrio roto de laboratorio (desinfectado), orina y excremento (salvo enfermedad infectocontagiosa grave) no se consideran RPBI.</p>
+      </div>
+      <div class="quickref-col">
+        <h3>Residuos peligrosos · NOM-052-SEMARNAT-2005</h3>
+        <div class="quickref-row"><span class="icon-sm" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 6h6v5l5 11a2 2 0 01-2 3H10a2 2 0 01-2-3l5-11V6z"/></svg></span><div><strong>Corrosivo</strong> — ácidos y bases fuertes</div></div>
+        <div class="quickref-row"><span class="icon-sm" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="16" cy="16" r="5"/><line x1="16" y1="3" x2="16" y2="8"/><line x1="16" y1="24" x2="16" y2="29"/><line x1="3" y1="16" x2="8" y2="16"/><line x1="24" y1="16" x2="29" y2="16"/></svg></span><div><strong>Reactivo</strong> — peróxidos, cianuros, oxidantes</div></div>
+        <div class="quickref-row"><span class="icon-sm" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 4c2 5-3 6-3 10a3 3 0 006 0c0-1-1-2-1-3 2 1 4 4 4 7a6 6 0 11-12 0c0-6 4-9 6-14z"/></svg></span><div><strong>Inflamable</strong> — solventes, alcoholes, aceites</div></div>
+        <div class="quickref-row"><span class="icon-sm" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="13" r="6.5"/><line x1="9.5" y1="20.5" x2="19" y2="27" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="20.5" x2="9.5" y2="27" stroke-width="2" stroke-linecap="round"/></svg></span><div><strong>Tóxico</strong> — mercurio, plomo, medicamentos caducos</div></div>
+        <p class="quickref-note">No tienen un color de bolsa estandarizado por la norma: identifícalos por el símbolo de peligro y la etiqueta del envase.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-logo"><img src="data:image/png;base64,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" alt="Logotipo IMSS"></div>
+  <p>Herramienta de apoyo educativo para la gestión ambiental del Hospital General Regional No. 33, IMSS Nuevo León. No sustituye el reglamento interno de bioseguridad ni la capacitación oficial del personal.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  function normalize(str){
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function debounce(fn, wait){
+    var t;
+    return function(){
+      var args = arguments;
+      clearTimeout(t);
+      t = setTimeout(function(){ fn.apply(null, args); }, wait);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+    var searchInput = document.getElementById("searchInput");
+    var clearBtn = document.getElementById("clearBtn");
+    var resultCount = document.getElementById("resultCount");
+    var emptyState = document.getElementById("emptyState");
+    var emptyQuery = emptyState.querySelector(".empty-query");
+    var resetSearchBtn = document.getElementById("resetSearchBtn");
+    var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+
+    // build a search index for each card from its own visible text (single source of truth)
+    cards.forEach(function(card){
+      card._idx = normalize(card.textContent);
+    });
+
+    // fill tab counts dynamically so labels stay correct even if cards are added later
+    tabButtons.forEach(function(btn){
+      var cat = btn.getAttribute("data-cat");
+      var n = cat === "all" ? cards.length : cards.filter(function(c){ return c.dataset.cat === cat; }).length;
+      btn.querySelector(".count").textContent = "(" + n + ")";
+    });
+
+    var state = { query: "", cat: "all" };
+
+    function applyFilters(){
+      var q = normalize(state.query);
+      var visible = 0;
+
+      cards.forEach(function(card){
+        var catOk = state.cat === "all" || card.dataset.cat === state.cat;
+        var textOk = q === "" || card._idx.indexOf(q) !== -1;
+        var show = catOk && textOk;
+        card.hidden = !show;
+        if (show) visible++;
+
+        var chips = card.querySelectorAll(".chip");
+        if (show && q !== "") {
+          chips.forEach(function(chip){
+            var isMatch = normalize(chip.textContent).indexOf(q) !== -1;
+            chip.classList.toggle("match", isMatch);
+          });
+          card.open = true;
+        } else {
+          chips.forEach(function(chip){ chip.classList.remove("match"); });
+        }
+      });
+
+      clearBtn.style.display = state.query ? "block" : "none";
+
+      if (q === "" && state.cat === "all") {
+        resultCount.textContent = "Mostrando las " + cards.length + " categorías";
+      } else {
+        resultCount.textContent = "Mostrando " + visible + " de " + cards.length + " categorías";
+      }
+
+      emptyState.hidden = visible !== 0;
+      if (visible === 0) {
+        emptyQuery.textContent = state.query;
+      }
+    }
+
+    searchInput.addEventListener("input", debounce(function(){
+      state.query = searchInput.value;
+      applyFilters();
+    }, 120));
+
+    clearBtn.addEventListener("click", function(){
+      searchInput.value = "";
+      state.query = "";
+      applyFilters();
+      searchInput.focus();
+    });
+
+    resetSearchBtn.addEventListener("click", function(){
+      searchInput.value = "";
+      state.query = "";
+      state.cat = "all";
+      tabButtons.forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.cat === "all" ? "true" : "false"); });
+      applyFilters();
+    });
+
+    tabButtons.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.cat = btn.dataset.cat;
+        tabButtons.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        applyFilters();
+      });
+    });
+
+    applyFilters();
+  });
+})();
+</script>
+
+</body>
+</html>
